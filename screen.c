@@ -77,6 +77,12 @@ void set_dir_items(void){
 
 
 void set_parent_cursor(void){
+    if (my_strcmp(cwd, parent_dir) == 0) {
+        // Root has no entry in its own listing.
+        nav_parent_cursor.cursor_y = 0;
+        return;
+    }
+
     char buf[MAX_DIRENT_BUF];
     int nread = list_dir_entries((long)parent_dir, buf, sizeof(buf));
     if (nread <= 0) {
@@ -259,6 +265,7 @@ void draw_parent_box() {
     nav_parent_cursor.cursor_max_y = draw_dir_listing((long)parent_dir,
               nav_screen.box_offset_x[0] + 1, nav_screen.box_offset_x[0] + nav_screen.box_width[0],
               nav_screen.box_offset_y[0], nav_screen.box_offset_y[0] + nav_screen.box_height[0]);
+    if (nav_parent_cursor.cursor_y == 0) return;
     move_cursor(nav_screen.box_offset_x[0], nav_parent_cursor.cursor_y);
     write_str(">",1);
 }
@@ -330,12 +337,7 @@ void draw_child_box() {
 }
 
 void nav_draw() {
-    //draw parent box
-    draw_dir_listing((long)parent_dir,
-              nav_screen.box_offset_x[0] + 1, nav_screen.box_offset_x[0] + nav_screen.box_width[0],
-              nav_screen.box_offset_y[0], nav_screen.box_offset_y[0] + nav_screen.box_height[0]);
-    move_cursor(nav_screen.box_offset_x[0], nav_parent_cursor.cursor_y);
-    write_str(">",1);
+    draw_parent_box();
     //draw current box
     nav_cursor.cursor_max_y = draw_dir_listing((long)cwd,
               nav_screen.box_offset_x[1] + 1, nav_screen.box_offset_x[1] + nav_screen.box_width[1],
@@ -428,7 +430,7 @@ unsigned short nav_keybind(char key) {
         return ACTION_KEYBIND;
     }
     else if (key == 'j') {
-        my_strcpy(cwd, parent_dir);
+        if (!go_to_parent_dir(cwd)) return ACTION_KEYBIND;
         go_to_parent_dir(parent_dir);
         nav_cursor.cursor_y = nav_parent_cursor.cursor_y;
         set_parent_cursor();

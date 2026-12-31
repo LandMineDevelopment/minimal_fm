@@ -68,17 +68,11 @@ unsigned short go_to_parent_dir(char *path) {
     while (i > 0 && path[i] != '/') {
         i--;
     }
-    // If we found a '/', truncate there
     if (i > 0) {
-        path[i] = '\0';  // truncate to parent
-        return 1;
+        path[i] = '\0';
+    } else {
+        // Both "/dir" and a single relative component ascend to root.
+        my_strcpy(path, "/");
     }
-    // If we're at something like "dir" with no '/', go to root
-    if (i == 0 && path[0] != '/') {
-        path[0] = '/';
-        path[1] = '\0';
-        return 1;
-    }
-    // Already at root
-    return 0;
+    return 1;
 }
